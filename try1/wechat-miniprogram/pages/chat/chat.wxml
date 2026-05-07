@@ -1,0 +1,58 @@
+<view class="page" style="padding-bottom: {{keyboardPad}}px;">
+  <!-- 顶部自定义导航 -->
+  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px; background: {{navBgColor}};">
+    <view class="nav-inner">
+      <text class="nav-title">{{navTitle}}</text>
+    </view>
+  </view>
+
+  <!-- 聊天主体：占满剩余高度，内部滚动 -->
+  <scroll-view
+    class="chat-scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-with-animation
+    scroll-into-view="{{scrollIntoView}}"
+    bindscrolltoupper="noop"
+  >
+    <view class="chat-padding">
+      <block wx:for="{{messages}}" wx:key="id">
+        <view id="msg-{{item.id}}" class="msg-row {{item.role}}">
+          <view class="bubble">{{item.content}}</view>
+        </view>
+      </block>
+      <view id="anchor-bottom" class="anchor-bottom"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部固定输入栏 -->
+  <view class="input-bar">
+    <input
+      class="input"
+      type="text"
+      value="{{inputValue}}"
+      placeholder="请输入你的问题…"
+      placeholder-class="ph"
+      confirm-type="send"
+      confirm-hold="{{false}}"
+      adjust-position="{{false}}"
+      cursor-spacing="16"
+      disabled="{{sending}}"
+      bindinput="onInput"
+      bindconfirm="onSend"
+      bindfocus="onInputFocus"
+      bindblur="onInputBlur"
+    />
+    <button
+      class="send-btn"
+      type="default"
+      size="mini"
+      loading="{{sending}}"
+      disabled="{{sending}}"
+      bindtap="onSend"
+    >
+      发送
+    </button>
+  </view>
+</view>

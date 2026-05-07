@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>接口说明 · 智能问答</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fg: #1a1a1a;
+      --muted: #5c5c5c;
+      --border: #e8e8e8;
+      --bg: #fafafa;
+      --accent: #1565c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--fg);
+      background: var(--bg);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .lead {
+      color: var(--muted);
+      margin: 0 0 2rem;
+      font-size: 0.95rem;
+    }
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 2rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    p { margin: 0.65rem 0; }
+    ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+    }
+    li { margin: 0.35rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f0f4f8;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note {
+      margin-top: 2rem;
+      padding: 0.85rem 1rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 4px;
+      margin-right: 0.35rem;
+    }
+    .path {
+      font-weight: 600;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>智能问答 · 接口说明</h1>
+    <p class="lead">本文档说明如何通过 HTTP 调用本服务的「智能问答」能力。内容面向使用浏览器、移动应用或小程序调用接口的人员，采用条理化的文字与表格说明，便于快速理解与对接。</p>
+
+    <h2>一、接口用途</h2>
+    <p>该接口根据用户输入的一句话或多句话，结合服务端知识库与对话策略，返回一段由模型生成的回答。回答以<strong>流式</strong>方式持续送达：适合聊天窗口逐字或逐句展示，无需等待整段生成完毕后再一次性显示。</p>
+    <p>若多次调用时使用<strong>相同的会话标识</strong>，服务端可在一定范围内延续同一会话语境（多轮对话）。未指定会话标识时，将使用服务预设的默认会话。</p>
+
+    <h2>二、请求方式</h2>
+    <p><span class="badge">POST</span> <span class="path">/api/chat</span></p>
+    <p>请求头需指明正文类型为 JSON（常见的写法是内容类型一栏填写面向 JSON 的标准类型，具体名称以您使用的客户端工具为准）。</p>
+
+    <h2>三、请求正文字段</h2>
+    <p>正文为 JSON 对象，包含以下字段：</p>
+    <table>
+      <thead>
+        <tr>
+          <th>键名</th>
+          <th>含义</th>
+          <th>是否必填</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>message</td>
+          <td>用户消息</td>
+          <td>必填</td>
+          <td>本次用户输入的自然语言内容，不可为空。</td>
+        </tr>
+        <tr>
+          <td>session_id</td>
+          <td>会话标识</td>
+          <td>选填</td>
+          <td>用于区分不同用户或不同聊天窗口。同一标识下的连续请求将共享会话记忆；不传则使用服务端默认会话。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>四、成功时的响应说明（流式）</h2>
+    <p>服务端按「服务端推送事件」类协议持续写出多行文本。每一行表示一小段事件数据；其中包含模型本次增量输出的文字片段。客户端按顺序拼接这些片段，即可在界面上形成完整回复。</p>
+    <p>在正文推送结束后，会出现一行表示<strong>结束</strong>的标记，表示本轮回答不再有后续片段，客户端可结束加载状态。</p>
+    <p>文本编码建议使用通用 Unicode 编码，以便正确显示中文。</p>
+
+    <h2>五、失败或异常时</h2>
+    <p>若在生成过程中发生错误，流中可能出现带有错误说明的事件行。请在前端向用户展示友好提示，并可根据需要重试或记录日志。</p>
+
+    <h2>六、调用前准备</h2>
+    <ul>
+      <li>确认本服务已启动，且网络可从调用方访问（本机测试时常使用本地回环地址与文档约定的端口）。</li>
+      <li>若调用来自网页或小程序，请确认服务端已按您的域名配置跨域策略，否则浏览器会拦截请求。</li>
+      <li>智能问答依赖大模型与向量库等服务配置；若服务端未正确配置访问密钥或知识库，可能出现错误或内容为空，需检查服务端环境与日志。</li>
+    </ul>
+
+    <div class="note">
+      说明：端口与跨域等部署相关设置以服务运行环境为准；文档仅描述接口含义与用法。
+    </div>
+  </div>
+</body>
+</html>

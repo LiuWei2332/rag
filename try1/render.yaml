@@ -1,0 +1,21 @@
+# Render Blueprint：部署本仓库中的 FastAPI（server.py）
+# 在 Render Dashboard 连接 GitHub 仓库后可识别此文件，也可改为手动创建 Web Service 并填写等价命令。
+
+services:
+  - type: web
+    name: rag-fastapi
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # 以下为示例：在 Dashboard 中改为你的真实密钥与持久化路径（免费实例磁盘非持久，生产建议外置向量库）
+      - key: DASHSCOPE_API_KEY
+        sync: false
+      - key: RAG_DATA_DIR
+        value: .
+      - key: RAG_CORS_ORIGINS
+        value: "*"

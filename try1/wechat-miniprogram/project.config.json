@@ -1,0 +1,15 @@
+{
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": true,
+    "postcss": true,
+    "minifyWXSS": true
+  },
+  "appid": "touristappid",
+  "projectname": "rag-wechat-chat",
+  "libVersion": "3.5.5",
+  "condition": {}
+}
